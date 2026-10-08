@@ -97,3 +97,10 @@ InitTestScene*.unity*
 
 # Auto-generated scenes by play mode tests
 /[Aa]ssets/[Ii]nit[Tt]est[Ss]cene*.unity*
+
+# Visual Studio migration reports
+UpgradeLog*.htm
+_UpgradeReport_Files/
+
+# macOS
+.DS_Store
