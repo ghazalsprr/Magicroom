@@ -1,56 +1,153 @@
+// using UnityEngine;
+// using UnityEngine.EventSystems;
+
+// public class DragRotatePeiece : MonoBehaviour,
+//     IPointerDownHandler, IPointerUpHandler, IDragHandler
+// {
+//     public float rotationStep = 45f;   // degrees per click or key
+//     private RectTransform rect;
+//     private bool isSelected = false;
+//     public UISnapToPoint snap;
+
+//     private void Awake()
+//     {
+//         rect = GetComponent<RectTransform>();
+//         snap = GetComponent<UISnapToPoint>();
+//     }
+
+//     public void OnPointerDown(PointerEventData eventData)
+//     {
+//         if (snap != null && snap.snapped) return;
+       
+//         isSelected = true;
+//     }
+
+//     public void OnPointerUp(PointerEventData eventData)
+//     {
+//         isSelected = false;
+//     }
+
+//     public void OnDrag(PointerEventData eventData)
+//     {
+//         if (snap != null && snap.snapped) return;
+//         rect.position = eventData.position;
+//     }
+
+//     // you can keep this or delete it if you don't want Q/E anymore
+//     private void Update()
+//     {
+//         // Debug.Log(snap.snapped + "Snap.snapped");
+//         if (snap != null && snap.snapped) return;
+//         if (!isSelected) return;
+
+//         if (Input.GetKeyDown(KeyCode.Q))
+//             RotateLeft();
+
+//         if (Input.GetKeyDown(KeyCode.E))
+//             RotateRight();
+//     }
+
+//     public void RotateLeft()
+//     {
+//         if (!isSelected) return;
+//         if (snap != null && snap.snapped) return;
+
+//         rect.Rotate(0f, 0f, rotationStep);
+//     }
+
+//     public void RotateRight()
+//     {
+//         if (!isSelected) return;
+//         if (snap != null && snap.snapped) return;
+
+//         rect.Rotate(0f, 0f, -rotationStep);
+//     }
+
+//     public void FlipHorizontal()
+//     {
+//         if (!isSelected) return;
+//         if (snap != null && snap.snapped) return;
+
+//         Vector3 s = rect.localScale;
+//         s.x *= -1;
+//         rect.localScale = s;
+//     }
+// }
+
 using UnityEngine;
 using UnityEngine.EventSystems;
 
 public class DragRotatePiece : MonoBehaviour,
-    IPointerDownHandler, IDragHandler, IPointerUpHandler
+    IPointerDownHandler, IPointerUpHandler, IDragHandler
 {
-    private RectTransform rectTransform;
-    private bool isSelected = false;
-    private SnapToTarget snap;     // reference to snap script
+    public float rotationStep = 45f;
 
-    public float rotationSpeed = 100f;
+    public UISnapToPoint snap;
+    public AudioClip rotateSound;
+    public RectTransform rect;
+
+    public static DragRotatePiece selectedPiece;
+
+    private bool isDragging = false;
 
     private void Awake()
     {
-        rectTransform = GetComponent<RectTransform>();
-        snap = GetComponent<SnapToTarget>();
+        rect = GetComponent<RectTransform>();
+        if (snap == null)
+            snap = GetComponent<UISnapToPoint>();
     }
 
     public void OnPointerDown(PointerEventData eventData)
     {
-        // if already snapped, ignore clicks
         if (snap != null && snap.snapped) return;
 
-        isSelected = true;
+        selectedPiece = this;
+        isDragging = true;
     }
 
     public void OnPointerUp(PointerEventData eventData)
     {
-        isSelected = false;
+        isDragging = false;
     }
 
     public void OnDrag(PointerEventData eventData)
     {
-        // if snapped, do not move
+        if (!isDragging) return;
         if (snap != null && snap.snapped) return;
 
-        rectTransform.position = eventData.position;
+        rect.position = eventData.position;
     }
 
-    private void Update()
+    public void RotateLeft()
     {
-        if (!isSelected) return;
+        if (snap != null && snap.snapped) return;
+        rect.Rotate(0, 0, rotationStep);
+        if (rotateSound != null)
+        {
+            AudioSource.PlayClipAtPoint(rotateSound, Camera.main.transform.position);
+        }
+    }
+
+    public void RotateRight()
+    {
+        if (snap != null && snap.snapped) return;
+        rect.Rotate(0, 0, -rotationStep);
+        if (rotateSound != null)
+        {
+            AudioSource.PlayClipAtPoint(rotateSound, Camera.main.transform.position);
+        }
+    }
+
+    public void FlipVertical()
+    {
         if (snap != null && snap.snapped) return;
 
-        if (Input.GetKey(KeyCode.Q))
+        Vector3 s = rect.localScale;
+        s.y *= -1;
+        rect.localScale = s;
+        if (rotateSound != null)
         {
-            rectTransform.Rotate(0f, 0f, rotationSpeed * Time.deltaTime);
-        }
-
-        if (Input.GetKey(KeyCode.E))
-        {
-            rectTransform.Rotate(0f, 0f, -rotationSpeed * Time.deltaTime);
+            AudioSource.PlayClipAtPoint(rotateSound, Camera.main.transform.position);
         }
     }
 }
-

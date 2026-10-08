@@ -19,7 +19,7 @@ public class PlayerMove : MonoBehaviour
         Vector3 dir = new Vector3(h, 0f, v);
         rb.MovePosition(transform.position + dir * speed * Time.deltaTime);
 
-        Debug.Log($"PlayerMove h={h} v={v}");
+        // Debug.Log($"PlayerMove h={h} v={v}");
     }
 
 }
